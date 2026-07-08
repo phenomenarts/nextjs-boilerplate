@@ -15,6 +15,7 @@ export default async function TicketsPage() {
   try {
     tickets = await getTickets();
   } catch (err) {
+    console.error(err);
     error = 'Failed to load tickets';
   }
 

@@ -68,47 +68,47 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
     });
 
-    // 1. Issue ONE token that covers the entire logs/ folder prefix.
-    const folderToken = await issueSignedToken({
-        pathname: '*', 
-        operations: ['get'], 
-        validUntil: Date.now() + 60 * 60 * 1000, // Token valid for 1 hour
-    });
+//     // 1. Issue ONE token that covers the entire logs/ folder prefix.
+//     const folderToken = await issueSignedToken({
+//         pathname: '*', 
+//         operations: ['get'], 
+//         validUntil: Date.now() + 60 * 60 * 1000, // Token valid for 1 hour
+//     });
 
-  // Generate signed URLs for private blobs
-    const ticketsWithUrls = await Promise.all(
-        tickets.map(async (ticket: any) => {
-        if (ticket.blobId) {
-            try {
+//   // Generate signed URLs for private blobs
+//     const ticketsWithUrls = await Promise.all(
+//         tickets.map(async (ticket: any) => {
+//         if (ticket.blobId) {
+//             try {
 
-            // ENSURE PATH SANITIZATION:
-            // If ticket.blobId is just "file.txt", we prepend "logs/" to match the token boundary.
-            // If it's already "logs/file.txt", we keep it as-is.
-            const cleanPathname = ticket.blobId.startsWith('logs/') 
-                ? ticket.blobId 
-                : `logs/${ticket.blobId}`;
+//             // ENSURE PATH SANITIZATION:
+//             // If ticket.blobId is just "file.txt", we prepend "logs/" to match the token boundary.
+//             // If it's already "logs/file.txt", we keep it as-is.
+//             const cleanPathname = ticket.blobId.startsWith('logs/') 
+//                 ? ticket.blobId 
+//                 : `logs/${ticket.blobId}`;
 
-            const { presignedUrl } = await presignUrl(folderToken, {
-                pathname: cleanPathname, // Must match or start with the token's pathname restriction
-                operation: 'get',
-                access: 'private',
-                validUntil: Date.now() + 15 * 60 * 1000, // Individual links last 15 minutes
-            });
+//             const { presignedUrl } = await presignUrl(folderToken, {
+//                 pathname: cleanPathname, // Must match or start with the token's pathname restriction
+//                 operation: 'get',
+//                 access: 'private',
+//                 validUntil: Date.now() + 15 * 60 * 1000, // Individual links last 15 minutes
+//             });
 
-            console.log(presignedUrl);
+//             console.log(presignedUrl);
 
-            return { ...ticket, presignedUrl };
-            } catch (e) {
-            console.error(`Signing failed for blob ${ticket.blobId}:`, e);
-            return { ...ticket, presignedUrl: null };
-            }
-        }
-        return ticket;
-        })
-    );
+//             return { ...ticket, presignedUrl };
+//             } catch (e) {
+//             console.error(`Signing failed for blob ${ticket.blobId}:`, e);
+//             return { ...ticket, presignedUrl: null };
+//             }
+//         }
+//         return ticket;
+//         })
+//     );
 
-    return Response.json(ticketsWithUrls);
-        
+    return Response.json(tickets);
+
   } catch (error: any) {
     console.error(error);
     return Response.json({ error: 'Failed to fetch tickets because: ' + error.message }, { status: 500 });
