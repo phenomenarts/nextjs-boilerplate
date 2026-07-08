@@ -108,7 +108,9 @@ export async function GET() {
     );
 
     return Response.json(ticketsWithUrls);
-  } finally {
-    await prisma.$disconnect();
+        
+  } catch (error: any) {
+    console.error(error);
+    return Response.json({ error: 'Failed to fetch tickets because: ' + error.message }, { status: 500 });
   }
 }
