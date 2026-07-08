@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       });
 
       blobUrl = blob.url;
-      fileName = fileName;
+      fileName = file.name;
       fileType = file.type;
       fileSize = file.size;
     }
@@ -94,8 +94,6 @@ export async function GET() {
                 access: 'private',
                 validUntil: Date.now() + 15 * 60 * 1000, // Individual links last 15 minutes
             });
-
-            console.log(presignedUrl);
 
             return { ...ticket, presignedUrl };
             } catch (e) {
